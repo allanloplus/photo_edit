@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Allan's影像處理工具</title>
+<meta name="theme-color" content="#1f2f55">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand" title="關於本工具" style="cursor:pointer"><img id="logo" alt=""><div><b>Allan's 影像處理工具</b><small>截圖・修圖・拼貼・特效</small></div></div>
+  <div class="acts">
+    <button data-act="open" title="開啟圖片 (Ctrl+O)"><i>📂</i><span>開啟</span></button>
+    <button data-act="paste" title="貼上 (Ctrl+V)"><i>📋</i><span>貼上</span></button>
+    <span class="sep"></span>
+    <button data-act="undo" title="復原 (Ctrl+Z)"><i>↩️</i><span>復原</span></button>
+    <button data-act="redo" title="重做 (Ctrl+Y)"><i>↪️</i><span>重做</span></button>
+    <span class="sep"></span>
+    <button data-act="copy" class="hot" title="複製到剪貼簿，可貼到 Word / PPT (Ctrl+C)"><i>📑</i><span>複製</span></button>
+    <button data-act="save" class="hot" title="儲存 (Ctrl+S)"><i>💾</i><span>儲存</span></button>
+    <button data-act="share" id="btnShare" title="分享／存到相簿"><i>📤</i><span>分享</span></button>
+  </div>
+</header>
+
+<nav id="modes">
+  <button data-mode="edit"><i>✏️</i><span>編輯</span></button>
+  <button data-mode="enhance"><i>✨</i><span>修圖</span></button>
+  <button data-mode="effect"><i>🎨</i><span>特效</span></button>
+  <button data-mode="frame"><i>🖼️</i><span>相框</span></button>
+  <button data-mode="collage"><i>🧩</i><span>拼貼</span></button>
+  <button data-mode="stamp"><i>🔖</i><span>印章</span></button>
+  <button data-mode="capture"><i>📸</i><span>截圖</span></button>
+</nav>
+
+<main id="stage">
+  <div id="scroller"><div id="wrap"><canvas id="view"></canvas></div></div>
+  <div id="welcome">
+    <div class="wcard">
+      <div class="wtitle">
+        <img id="wAllan" alt="">
+        <div><h1>嗨！今天想處理什麼圖？</h1><p>把圖片拖進來、直接 <kbd>Ctrl</kbd>+<kbd>V</kbd> 貼上，或從下面選一個開始 👇</p></div>
+        <img id="wHelper" alt="">
+      </div>
+      <div class="wgrid">
+        <button data-act="open"><i>📂</i><b>開啟圖片</b><small>編輯、修圖、加框</small></button>
+        <button data-act="paste"><i>📋</i><b>貼上剪貼簿</b><small>截圖後直接貼進來</small></button>
+        <button data-go="collage"><i>🧩</i><b>拼貼／拼接</b><small>多張照片創意組合</small></button>
+        <button data-go="capture"><i>📸</i><b>螢幕截圖</b><small>熱鍵截圖（電腦版）</small></button>
+        <button data-go="stamp"><i>🔖</i><b>製作印章</b><small>個人章、公司章、狀態章</small></button>
+        <button data-act="blank"><i>📄</i><b>空白畫布</b><small>從零開始畫</small></button>
+        <button data-act="camera"><i>📷</i><b>拍照</b><small>手機相機直接拍</small></button>
+      </div>
+    </div>
+  </div>
+  <div id="applybar" hidden>
+    <button id="btnCompare" title="按住看原圖">👀 按住看原圖</button>
+    <button id="btnCancel">✖ 取消</button>
+    <button id="btnApply" class="ok">✔ 套用</button>
+  </div>
+  <div id="zoombar">
+    <button data-z="out">－</button><span id="zoomTxt">100%</span><button data-z="in">＋</button><button data-z="fit">適合</button><button data-z="one">1:1</button>
+  </div>
+  <div id="mascot"><div class="bubble" id="bubble"></div><img id="mascotImg" alt="小幫手"></div>
+  <div id="busy" hidden><div><img id="busyImg" alt=""><p id="busyTxt">處理中…</p></div></div>
+  <div id="drop" hidden><div>放開就匯入 🎉</div></div>
+</main>
+
+<aside id="panel">
+  <section data-mode="edit" id="pEdit"></section>
+  <section data-mode="enhance" id="pEnhance"></section>
+  <section data-mode="effect" id="pEffect"></section>
+  <section data-mode="frame" id="pFrame"></section>
+  <section data-mode="collage" id="pCollage"></section>
+  <section data-mode="stamp" id="pStamp"></section>
+  <section data-mode="capture" id="pCapture"></section>
+</aside>
+
+<footer id="status"><span id="stSize">尚未開啟圖片</span><span id="stPos"></span><span class="grow"></span><span id="credit" title="關於本工具" style="cursor:pointer;text-decoration:underline dotted">© 2026 Allan Lo ・ 關於</span></footer>
+
+<input type="file" id="fileOpen" accept="image/*" hidden>
+<input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fileMulti" accept="image/*" multiple hidden>
+<div id="toast"></div>
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+
+<script src="js/mascots.js"></script>
+<script src="js/core.js"></script>
+<script src="js/filters.js"></script>
+<script src="js/frames.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/collage.js"></script>
+<script src="js/stamp.js"></script>
+<script src="js/capture.js"></script>
+<script>A.boot();</script>
+</body>
+</html>

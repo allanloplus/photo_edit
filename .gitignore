@@ -1,0 +1,5 @@
+desktop/config.json
+__pycache__/
+.claude/
+# 人物原始大圖不公開（網頁用的 Q 版圖已內嵌在 js/mascots.js）
+人物/
