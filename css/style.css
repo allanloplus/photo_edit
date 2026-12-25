@@ -6,6 +6,7 @@
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 /* iPhone：狀態列／瀏海那一列會透出網頁底色，讓它和頁首同色，頁首再往下讓出安全區域 */
 html{background:var(--ink)}
+body{background-color:var(--ink)!important} /* iOS 取 body 底色當狀態列色；各區塊都有自己的底色 */
 @supports (height:100dvh){html,body{height:100dvh}}
 body{font:14px/1.45 "Segoe UI","Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);background:var(--cream);
   display:grid;grid-template:"top top top" 58px "nav stage panel" 1fr "st st st" 26px / 78px minmax(0,1fr) 330px;height:100dvh;user-select:none;-webkit-user-select:none}
