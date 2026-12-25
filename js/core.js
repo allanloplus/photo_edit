@@ -246,7 +246,7 @@ A.about = () => {
         el('tr', {}, el('td', { style: 'font-weight:700' }, '網站'), el('td', {}, el('a', { href: 'https://www.123hi.org', target: '_blank', rel: 'noopener', style: 'color:#1a4fa3;font-weight:600' }, 'https://www.123hi.org')))),
       el('div', { class: 'note', style: 'text-align:left' }, '所有圖片都只在你自己的裝置上處理，不會上傳到任何伺服器。'),
       el('div', { style: 'font-size:12px;color:#44527a' }, '© 2026 Allan Lo. All rights reserved.'),
-      el('div', { style: 'font-size:11px;color:#8a93ad;margin-top:2px' }, '版本 1.0.5')),
+      el('div', { style: 'font-size:11px;color:#8a93ad;margin-top:2px' }, '版本 1.0.6')),
     el('div', { class: 'foot', style: 'justify-content:center' }, el('button', { class: 'btn teal', type: 'button', style: 'padding:7px 28px', onclick: () => d.close() }, '關閉')));
   d.onclose = null; d.showModal();
 };
