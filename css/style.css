@@ -133,7 +133,9 @@ table.keys td{padding:3px 2px;border-bottom:1px dashed #cdbf99}
 #status .grow{flex:1}
 #toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-20px);background:var(--ink);color:#fff;padding:8px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50;border:2px solid #fff;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-dialog{border:var(--line);border-radius:18px;box-shadow:6px 6px 0 var(--ink);background:var(--paper);color:var(--ink);padding:16px;min-width:280px;max-width:92vw}
+dialog{border:var(--line);border-radius:18px;box-shadow:6px 6px 0 var(--ink);background:var(--paper);color:var(--ink);padding:16px;width:min(420px,calc(100vw - 28px));max-width:none}
+dialog select,dialog input[type=text],dialog input[type=number]{min-width:0;width:100%}
+dialog .foot{flex-wrap:wrap}
 dialog::backdrop{background:#1f2f5566}
 dialog h2{margin:0 0 10px;font-size:17px}
 dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}

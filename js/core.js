@@ -171,11 +171,27 @@ A.save = async () => {
     } catch (e) { if (e.name !== 'AbortError') { console.error(e); A.say('儲存失敗…', 'confused'); } }
     return;
   }
-  const r = await A.ask('儲存圖片', [{ key: 'fmt', label: '格式', type: 'select', value: 'png', options: [['png', 'PNG（清晰、截圖推薦）'], ['jpeg', 'JPG（檔案小、照片推薦）']] }]);
+  // 手機／不支援另存新檔的瀏覽器：圖片只會存在這台裝置上（不會上傳到任何地方）
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] }));
+  const photo = A.mode === 'collage' || A.mode === 'enhance' || A.mode === 'effect';
+  const fields = [{ key: 'fmt', label: '格式', type: 'select', value: photo ? 'jpeg' : 'png', options: [['png', 'PNG（清晰、可保留透明）'], ['jpeg', 'JPG（檔案小、照片推薦）']] }];
+  if (canShare) fields.push({ key: 'how', label: '存到哪裡', type: 'select', value: ios ? 'share' : 'down',
+    options: ios ? [['share', '相簿（選單中點「儲存影像」）'], ['down', '「檔案」App 的下載項目']] : [['down', '相簿的「下載」分類（推薦）'], ['share', '傳給其他 App（LINE、雲端…）']] });
+  fields.push({ type: 'note', html: ios ? '按儲存後會跳出分享選單，點「<b>儲存影像</b>」就會進到「<b>照片</b>」。' : '按儲存後，打開<b>相簿（圖片庫／Google 相簿）</b>，在「<b>下載 / Download</b>」分類就看得到。<br>圖片只存在這支手機，不會上傳。' });
+  // 兩種格式先轉好：分享選單必須在「點按後立刻」呼叫，不能等轉檔
+  const ready = canShare ? { png: await A.toBlob(c, 'image/png'), jpeg: await A.toBlob(c, 'image/jpeg') } : null;
+  const r = await A.ask('儲存圖片', fields, '儲存');
   if (!r) return;
-  const blob = await A.toBlob(c, 'image/' + r.fmt), a = el('a', { href: URL.createObjectURL(blob), download: base + (r.fmt === 'png' ? '.png' : '.jpg') });
+  const name = base + (r.fmt === 'png' ? '.png' : '.jpg'), blob = ready ? ready[r.fmt] : await A.toBlob(c, 'image/' + r.fmt);
+  if (r.how === 'share') {
+    try { await navigator.share({ files: [new File([blob], name, { type: blob.type })] }); A.say('交給你選的 App 囉！', 'laugh'); }
+    catch (e) { if (e.name !== 'AbortError') A.say('分享失敗，改選「下載資料夾」試試', 'confused'); }
+    return;
+  }
+  const a = el('a', { href: URL.createObjectURL(blob), download: name });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  A.toast('已下載 ' + a.download); A.say('存好囉！', 'laugh');
+  A.toast(A.isMobile ? '已存到手機的「下載」資料夾 📥 ' + name : '已下載 ' + name, 5000); A.say(A.isMobile ? '存在手機的「下載」資料夾，相簿的「下載」分類也找得到' : '存好囉！', 'laugh', 7000);
 };
 A.share = async () => {
   const c = await A.output(); if (!c) return;
